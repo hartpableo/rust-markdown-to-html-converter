@@ -35,7 +35,7 @@ impl Config {
         match content {
             Ok(content) => match convert_to_html(&content) {
                 Ok(html) => {
-                    let _ = save(&html);
+                    let _ = save(&html, &config.md_file);
                 }
                 Err(e) => {
                     println!("Error converting Markdown to HTML: {}", e.to_string());

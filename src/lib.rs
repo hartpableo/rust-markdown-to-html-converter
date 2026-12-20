@@ -1,4 +1,4 @@
-use std::{env, fs};
+use std::{env, fs, path::Path};
 
 pub fn extract_md_content(file: &str) -> Result<String, String> {
     fs::read_to_string(file).map_err(|err| err.to_string())
@@ -19,7 +19,7 @@ pub fn convert_to_html(content: &String) -> Result<String, String> {
   </style>
 </head>
 "#,
-    ); // TODO: Get the title from the H1
+    );
 
     let mut lines = content.lines().peekable();
 
@@ -84,15 +84,22 @@ pub fn convert_to_html(content: &String) -> Result<String, String> {
     Ok(html)
 }
 
-pub fn save(html: &String) -> Result<(), String> {
-    let mut path = env::current_dir().map_err(|e| e.to_string())?;
-    path.push("output");
-    fs::create_dir_all(&path).map_err(|e| e.to_string())?;
-    path.push("index.html"); // TODO: Make the filename more dynamic based on the HTML content
+pub fn save(html: &String, md_file: &str) -> Result<(), String> {
+    let mut out_path = env::current_dir().map_err(|e| e.to_string())?;
+    out_path.push("output");
+    fs::create_dir_all(&out_path).map_err(|e| e.to_string())?;
 
-    fs::write(&path, html).map_err(|e| e.to_string())?;
+    let md_file_path = Path::new(md_file);
+    let md_file_stem: String = md_file_path.file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("md-to-html-index")
+        .to_string();
 
-    println!("Saved to: {}", path.display());
+    out_path.push(format!("{}.html", md_file_stem));
+
+    fs::write(&out_path, html).map_err(|e| e.to_string())?;
+
+    println!("Saved to: {}", out_path.display());
 
     Ok(())
 }
