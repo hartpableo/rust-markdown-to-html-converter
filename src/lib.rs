@@ -5,7 +5,8 @@ pub fn extract_md_content(file: &str) -> Result<String, String> {
 }
 
 pub fn convert_to_html(content: &String) -> Result<String, String> {
-let mut html = String::from(r#"
+    let mut html = String::from(
+        r#"
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
@@ -20,7 +21,9 @@ let mut html = String::from(r#"
 "#,
     ); // TODO: Get the title from the H1
 
-    for line in content.lines() {
+    let mut lines = content.lines().peekable();
+
+    while let Some(line) = lines.next() {
         // Headings
         if line.starts_with("#") {
             let splitted: Vec<&str> = line.split(" ").collect();
@@ -32,12 +35,47 @@ let mut html = String::from(r#"
                 heading_level
             ));
         }
+        // Unordered Lists
+        else if line.starts_with("- ") || line.starts_with("* ") || line.starts_with("* ") {
+            let mut sub_html = String::from("<ul>");
+
+            // First list item
+            sub_html.push_str(&format!("<li>{}</li>", &line[2..]));
+
+            while let Some(&next_line) = lines.peek() {
+                if next_line.starts_with("- ") || next_line.starts_with("* ") {
+                    let item = lines.next().unwrap();
+                    sub_html.push_str(&format!("<li>{}</li>", &item[2..]));
+                } else {
+                    break;
+                }
+            }
+
+            sub_html.push_str("</ul>");
+            html.push_str(&sub_html);
+        }
+        // Ordered Lists
+        else if let Some(first_item) = parse_ordered_item(line) {
+            let mut sub_html = String::from("<ol>");
+
+            // First list item
+            sub_html.push_str(&format!("<li>{}</li>", first_item));
+
+            while let Some(&next_line) = lines.peek() {
+                if let Some(item) = parse_ordered_item(next_line) {
+                    lines.next();
+                    sub_html.push_str(&format!("<li>{}</li>", item));
+                } else {
+                    break;
+                }
+            }
+
+            sub_html.push_str("</ol>");
+            html.push_str(&sub_html);
+        }
         // Generic fallback: Just save raw line to the HTML
         else {
-            html.push_str(&format!(
-                "<p>{}</p>",
-                line,
-            ));
+            html.push_str(&format!("<p>{}</p>", line,));
         }
     }
 
@@ -57,4 +95,13 @@ pub fn save(html: &String) -> Result<(), String> {
     println!("Saved to: {}", path.display());
 
     Ok(())
+}
+
+fn parse_ordered_item(line: &str) -> Option<&str> {
+    let (prefix, rest) = line.split_once(". ")?;
+    if !prefix.is_empty() && prefix.bytes().all(|b| b.is_ascii_digit()) {
+        Some(rest)
+    } else {
+        None
+    }
 }
