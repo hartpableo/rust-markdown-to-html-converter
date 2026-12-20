@@ -34,7 +34,10 @@ let mut html = String::from(r#"
         }
         // Generic fallback: Just save raw line to the HTML
         else {
-            html.push_str(line);
+            html.push_str(&format!(
+                "<p>{}</p>",
+                line,
+            ));
         }
     }
 
