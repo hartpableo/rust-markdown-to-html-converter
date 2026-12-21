@@ -73,6 +73,19 @@ pub fn convert_to_html(content: &String) -> Result<String, String> {
             sub_html.push_str("</ol>");
             html.push_str(&sub_html);
         }
+        // Images
+        else if line.starts_with("![") && line.contains("](") {
+            // TODO: Support linked image
+
+            let mut alt_txt: &str = "";
+            let mut src: &str = "";
+            if let Some(alt_txt_end_idx) = line.find("](") {
+                alt_txt = &line[2..alt_txt_end_idx];
+                src = &line[alt_txt_end_idx + 2..line.len() - 1]
+            }
+
+            html.push_str(&format!("<img src=\"{}\" alt=\"{}\" />", src, alt_txt));
+        }
         // Generic fallback: Just save raw line to the HTML
         else {
             html.push_str(&format!("<p>{}</p>", line,));
