@@ -201,3 +201,6 @@ fn replace_delimited(text: &str, delimiter: &str, open: &str, close: &str) -> St
     out.push_str(rest);
     out
 }
+
+// TODO:
+// - Parse code blocks into simple <pre> or <code> tags
