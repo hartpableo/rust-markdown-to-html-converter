@@ -12,13 +12,13 @@ A monolithic application bundles all of its functionality—user interface, busi
 
 ### Advantages of Monoliths
 
-* Simplicity: One codebase, one build pipeline, and one deployment target.
-* Performance: In-process function calls are orders of magnitude faster than network calls.
-* Transactions: ACID transactions across multiple tables or entities are trivial when sharing a single database.
+* **Simplicity:** One codebase, one build pipeline, and one deployment target.
+* **Performance:** In-process function calls are orders of magnitude faster than network calls.
+* **Transactions:** ACID transactions across multiple tables or entities are trivial when sharing a single database.
 
 ### The Breaking Point
 
-As teams grew beyond a dozen developers, coordination overhead skyrocketed. Merge conflicts became daily occurrences, and deployment cycles slowed from days to weeks. As Melvin Conway famously observed, any organization that designs a system will produce a design whose structure is a copy of the organization's communication structure.
+As teams grew beyond a dozen developers, coordination overhead skyrocketed. Merge conflicts became daily occurrences, and deployment cycles slowed from days to weeks. As Melvin Conway famously observed, *"any organization that designs a system will produce a design whose structure is a copy of the organization's communication structure."*
 
 ## 2. The Rise of Service-Oriented Architecture (SOA) and Microservices
 
@@ -28,10 +28,10 @@ To solve the scaling and organizational bottlenecks of monoliths, engineers turn
 
 ### Key Characteristics of Microservices
 
-1. Single Responsibility: Each service owns a specific business capability.
-2. Independent Deployment: Services can be updated without redeploying the entire system.
-3. Decentralized Data: Each service manages its own database, avoiding tight coupling at the schema level.
-4. Smart Endpoints, Dumb Pipes: Communication happens over lightweight protocols like HTTP/REST or gRPC, rather than heavy enterprise service buses.
+1. **Single Responsibility:** Each service owns a specific business capability.
+2. **Independent Deployment:** Services can be updated without redeploying the entire system.
+3. **Decentralized Data:** Each service manages its own database, avoiding tight coupling at the schema level.
+4. **Smart Endpoints, Dumb Pipes:** Communication happens over lightweight protocols like HTTP/REST or gRPC, rather than heavy enterprise service buses.
 
 ## 3. The Challenges of Distribution
 
@@ -41,17 +41,17 @@ Moving from a monolith to microservices trades local complexity for distributed 
 
 In any distributed data store, you can only guarantee two of the following three properties simultaneously:
 
-* Consistency: Every read receives the most recent write or an error.
-* Availability: Every request receives a non-error response, without the guarantee that it contains the most recent write.
-* Partition Tolerance: The system continues to operate despite an arbitrary number of messages being dropped or delayed by the network.
+* **Consistency:** Every read receives the most recent write or an error.
+* **Availability:** Every request receives a non-error response, without the guarantee that it contains the most recent write.
+* **Partition Tolerance:** The system continues to operate despite an arbitrary number of messages being dropped or delayed by the network.
 
-Since network partitions are unavoidable in distributed systems, architects must choose between CP systems (such as etcd and Zookeeper) and AP systems (such as Cassandra and DynamoDB).
+Since network partitions are unavoidable in distributed systems, architects must choose between **CP** systems (such as etcd and Zookeeper) and **AP** systems (such as Cassandra and DynamoDB).
 
 ### Common Failure Modes
 
-* Cascading Failures: When one service slows down, callers exhaust their thread pools waiting for responses, causing the slowdown to propagate upstream.
-* Split-Brain: Two nodes believe they are the primary leader due to a network partition, leading to data corruption.
-* Clock Drift: Relying on wall-clock time for ordering events across machines can fail when NTP synchronization lags.
+* **Cascading Failures:** When one service slows down, callers exhaust their thread pools waiting for responses, causing the slowdown to propagate upstream.
+* **Split-Brain:** Two nodes believe they are the primary leader due to a network partition, leading to data corruption.
+* **Clock Drift:** Relying on wall-clock time for ordering events across machines can fail when NTP synchronization lags.
 
 ## 4. Resilience Patterns
 
@@ -59,11 +59,11 @@ To survive in a hostile network environment, modern distributed systems rely on 
 
 ### Circuit Breakers
 
-A circuit breaker monitors for failures. Once failures reach a certain threshold, the circuit trips, and all further calls fail immediately without attempting the network request. After a cooldown period, the circuit enters a half-open state to test whether the downstream service has recovered.
+A circuit breaker monitors for failures. Once failures reach a certain threshold, the circuit *trips*, and all further calls fail immediately without attempting the network request. After a cooldown period, the circuit enters a *half-open* state to test whether the downstream service has recovered.
 
 ### Retries with Exponential Backoff and Jitter
 
-Retrying a failed request immediately can worsen an outage, a phenomenon known as the thundering herd problem. Adding exponential backoff and random jitter spreads out the load:
+Retrying a failed request immediately can worsen an outage, a phenomenon known as the *thundering herd problem*. Adding exponential backoff and random jitter spreads out the load:
 
 1. First retry: wait 100ms plus a small random jitter.
 2. Second retry: wait 200ms plus a small random jitter.
@@ -77,9 +77,9 @@ Instead of synchronous request-response chains, many systems use asynchronous me
 
 ### Benefits
 
-* Temporal Decoupling: Producers and consumers do not need to be online at the same time.
-* Load Leveling: Message queues absorb traffic spikes, allowing consumers to process work at a steady pace.
-* Auditability: An append-only event log serves as a complete history of state changes.
+* **Temporal Decoupling:** Producers and consumers do not need to be online at the same time.
+* **Load Leveling:** Message queues absorb traffic spikes, allowing consumers to process work at a steady pace.
+* **Auditability:** An append-only event log serves as a complete history of state changes.
 
 ## 6. Serverless and Edge Computing
 
@@ -87,11 +87,11 @@ The latest shift abstracts away servers altogether. Serverless functions scale t
 
 ### Why Edge Matters
 
-* Reduced Latency: Light in fiber-optic cables travels at roughly 200,000 km/s. Serving a user in Tokyo from a server in Virginia introduces an unavoidable round-trip delay.
-* Personalization at Scale: A/B testing, authentication, and localization can happen before a request ever hits the origin server.
+* **Reduced Latency:** Light in fiber-optic cables travels at roughly 200,000 km/s. Serving a user in Tokyo from a server in Virginia introduces an unavoidable round-trip delay.
+* **Personalization at Scale:** A/B testing, authentication, and localization can happen before a request ever hits the origin server.
 
 ## Conclusion
 
-There is no silver bullet in software architecture. Monoliths remain an excellent choice for small teams and early-stage products, while microservices, event-driven systems, and edge computing provide the tools needed to scale to millions of users. Understanding the trade-offs of each approach is the hallmark of a seasoned engineer.
+There is *no silver bullet* in software architecture. Monoliths remain an excellent choice for small teams and early-stage products, while microservices, event-driven systems, and edge computing provide the tools needed to scale to millions of users. Understanding the trade-offs of each approach is the hallmark of a seasoned engineer.
 
 For further reading, check out [Designing Data-Intensive Applications](https://dataintensive.net/) or explore the [CNCF Cloud Native Landscape](https://landscape.cncf.io/).

@@ -103,7 +103,8 @@ pub fn save(html: &String, md_file: &str) -> Result<(), String> {
     fs::create_dir_all(&out_path).map_err(|e| e.to_string())?;
 
     let md_file_path = Path::new(md_file);
-    let md_file_stem: String = md_file_path.file_stem()
+    let md_file_stem: String = md_file_path
+        .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("md-to-html-index")
         .to_string();
@@ -124,4 +125,41 @@ fn parse_ordered_item(line: &str) -> Option<&str> {
     } else {
         None
     }
+}
+
+fn parse_bold_text(line: &str) -> String {
+    replace_delimited(line, "**", "<strong>", "</strong>")
+}
+
+fn parse_italic_text(line: &str) -> String {
+    replace_delimited(line, "*", "<em>", "</em>")
+}
+
+fn replace_delimited(text: &str, delimiter: &str, open: &str, close: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+
+    // Look for the next opening delimiter
+    while let Some(start) = rest.find(delimiter) {
+        // Slice everything after the opening delimiter
+        let after_open = &rest[start + delimiter.len()..];
+        // Look for the matching closing delimiter
+        if let Some(end) = after_open.find(delimiter) {
+            // Append plain text before the opening delimiter
+            out.push_str(&rest[..start]);
+            // Wrap the inner text with the HTML open/close tags
+            out.push_str(open);
+            out.push_str(&after_open[..end]);
+            out.push_str(close);
+            // Advance past the closing delimiter
+            rest = &after_open[end + delimiter.len()..];
+        } else {
+            // No closing delimiter found; stop and leave the rest as plain text
+            break;
+        }
+    }
+
+    // Append any remaining plain text after the last match (or all of it if none)
+    out.push_str(rest);
+    out
 }
