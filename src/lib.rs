@@ -93,9 +93,10 @@ pub fn convert_to_html(content: &String) -> Result<String, String> {
     }
 
     html.push_str("</body></html>");
-    
-    html = parse_bold_text(&html);
-    html = parse_italic_text(&html);
+
+    html = parse_bold_texts(&html);
+    html = parse_italic_texts(&html);
+    html = parse_links(&html);
 
     Ok(html)
 }
@@ -130,12 +131,46 @@ fn parse_ordered_item(line: &str) -> Option<&str> {
     }
 }
 
-fn parse_bold_text(line: &str) -> String {
-    replace_delimited(line, "**", "<strong>", "</strong>")
+fn parse_bold_texts(text: &str) -> String {
+    replace_delimited(text, "**", "<strong>", "</strong>")
 }
 
-fn parse_italic_text(line: &str) -> String {
-    replace_delimited(line, "*", "<em>", "</em>")
+fn parse_italic_texts(text: &str) -> String {
+    replace_delimited(text, "*", "<em>", "</em>")
+}
+
+fn parse_links(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+
+    while let Some(start) = rest.find('[') {
+        let after_txt_open = &rest[start + 1..];
+        if let Some(end) = after_txt_open.find("](") {
+            let link_txt = &after_txt_open[..end];
+            let after_href_open = &after_txt_open[end + 2..];
+
+            if let Some(href_end) = after_href_open.find(')') {
+                let link_href = &after_href_open[..href_end];
+
+                out.push_str(&rest[..start]);
+                out.push_str("<a href=\"");
+                out.push_str(link_href);
+                out.push_str("\" target=\"_blank\">");
+                out.push_str(link_txt);
+                out.push_str("</a>");
+
+                rest = &after_href_open[href_end + 1..];
+                continue;
+            }
+        }
+
+        // Not a valid `[text](url)` link; keep up through `[` and keep scanning
+        out.push_str(&rest[..start + 1]);
+        rest = after_txt_open;
+    }
+
+    out.push_str(rest);
+    out
 }
 
 fn replace_delimited(text: &str, delimiter: &str, open: &str, close: &str) -> String {
