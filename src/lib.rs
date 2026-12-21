@@ -93,6 +93,9 @@ pub fn convert_to_html(content: &String) -> Result<String, String> {
     }
 
     html.push_str("</body></html>");
+    
+    html = parse_bold_text(&html);
+    html = parse_italic_text(&html);
 
     Ok(html)
 }

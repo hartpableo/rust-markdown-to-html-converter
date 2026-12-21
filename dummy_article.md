@@ -22,7 +22,7 @@ As teams grew beyond a dozen developers, coordination overhead skyrocketed. Merg
 
 ## 2. The Rise of Service-Oriented Architecture (SOA) and Microservices
 
-![Server Rack Infrastructure](https://images.unsplash.com/photo-1597852074816-d933c2d2ef23?w=1200&q=80)
+![Server Rack Infrastructure](https://images.unsplash.com/photo-1506399558188-acca6f8cbf41?w=1200&q=80)
 
 To solve the scaling and organizational bottlenecks of monoliths, engineers turned to Service-Oriented Architecture (SOA) and later Microservices.
 
